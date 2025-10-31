@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wadakids - Pijamas Infantiles | Envíos a toda Colombia</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de color y fuente para Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#4F46E5', // Un azul vibrante
+                        'secondary-pink': '#EC4899', // Un rosa alegre
+                        'neutral-light': '#F9FAFB',
+                        'neutral-dark': '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para un toque más infantil y visual */
+        body {
+            background-color: #F0F9FF; /* Fondo azul muy claro para un ambiente suave */
+            font-family: 'Inter', sans-serif;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .cta-button {
+            /* Estilo de botón alegre */
+            background-image: linear-gradient(to right, #EC4899, #F472B6);
+            transition: opacity 0.3s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .cta-button:hover {
+            opacity: 0.9;
+        }
+        .shadow-soft {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- Encabezado / Navegación -->
+    <header class="bg-white shadow-soft sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-extrabold text-primary-blue tracking-wide">
+                Wada<span class="text-secondary-pink">kids</span>
+            </a>
+            <p class="text-sm font-medium text-gray-600 hidden sm:block">
+                Envíos a todo el país <span class="text-primary-blue font-bold">Colombia 🇨🇴</span>
+            </p>
+            <button id="cart-button" class="relative p-2 rounded-full bg-secondary-pink text-white hover:bg-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Modal del Carrito (Oculto por defecto) -->
+    <div id="cart-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 hidden z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-start justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true"></div>
+            <!-- Contenido del Modal -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                Tu Carrito de Compras
+                            </h3>
+                            <div class="mt-4">
+                                <ul id="cart-items-list" class="space-y-4">
+                                    <!-- Los productos del carrito se insertarán aquí -->
+                                </ul>
+                                <p id="empty-cart-message" class="text-sm text-gray-500 py-4 text-center hidden">El carrito está vacío.</p>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <p class="text-lg font-bold text-gray-900">Total a Pagar: <span id="cart-total">$0.00 COP</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" id="whatsapp-order-button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-500 text-base font-medium text-white hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm cta-button">
+                        Hacer Pedido por WhatsApp
+                    </button>
+                    <button type="button" id="close-modal-button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
+                        Seguir Comprando
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Hero Section / Banner principal -->
+    <section class="bg-primary-blue text-white py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl sm:text-6xl font-extrabold mb-4 animate-pulse">
+                ¡Sueños Mágicos con Wadakids!
+            </h1>
+            <p class="text-xl sm:text-2xl font-light mb-8">
+                El mejor descanso para los héroes y princesas de Colombia.
+            </p>
+            <a href="#catalogo" class="cta-button inline-flex items-center px-8 py-3 border border-transparent text-lg font-medium rounded-full shadow-lg text-white hover:opacity-90 transition duration-150 ease-in-out">
+                Ver el Catálogo
+            </a>
+        </div>
+    </section>
+
+    <!-- Sección de Catálogo de Productos -->
+    <section id="catalogo" class="py-12 sm:py-20 bg-neutral-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-neutral-dark mb-10 text-center border-b-2 border-secondary-pink inline-block pb-1 mx-auto">
+                Catálogo de Pijamas
+            </h2>
+
+            <div id="product-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Las tarjetas de productos se renderizarán aquí por JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-neutral-dark text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-lg font-semibold mb-2">Wadakids - Pijamas que inspiran sueños</p>
+            <p class="text-sm text-gray-400 mb-4">¡Hacemos envíos a todo el país Colombia! 🚚</p>
+            
+            <div class="bg-gray-800 p-4 rounded-lg inline-block">
+                <p class="text-xs font-light text-gray-300 mb-1">Cuenta Bancaria para Consignación:</p>
+                <p class="text-xl font-bold text-secondary-pink">03610568229</p>
+                <p class="text-xs font-light text-gray-300">¡Recuerda enviar tu comprobante por WhatsApp!</p>
+            </div>
+
+            <p class="text-xs mt-4 text-gray-500">© 2025 Wadakids. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Script de la aplicación (JavaScript) -->
+    <script>
+        // Array de productos con las imágenes cargadas por el usuario
+        const products = [
+            {
+                id: 1,
+                name: "Pijama Héroes Espaciales",
+                price: 45000,
+                image: "uploaded:1761684331648.jpg-53df56bc-125d-41ea-b12f-b0164cd2961f",
+                alt: "Pijama infantil de héroes espaciales"
+            },
+            {
+                id: 2,
+                name: "Pijama Hombre Araña",
+                price: 49000,
+                image: "uploaded:1761687547500.jpg-74bc2cdc-d345-40df-b69a-91ba38a59e32",
+                alt: "Pijama infantil del Hombre Araña"
+            },
+            {
+                id: 3,
+                name: "Pijama ¡Ho Ho Ho! Navideña",
+                price: 52000,
+                image: "uploaded:1761687213451.jpg-47ea3200-e5c9-45a7-bf31-fa47b17bbb0d",
+                alt: "Pijama infantil roja con motivos navideños 'Ho Ho Ho'"
+            },
+            {
+                id: 4,
+                name: "Pijama Sirenita Mágica",
+                price: 45000,
+                image: "uploaded:1761687607132.jpg-6fded161-6e49-4123-a2d4-c5710954fa35",
+                alt: "Pijama infantil azul con diseño de sirenas y estrellas de mar"
+            },
+            {
+                id: 5,
+                name: "Pijama Unicornios Azules",
+                price: 47000,
+                image: "uploaded:1761686659258.jpg-fcb98e28-5778-4414-8c76-c4fafd48bc1a",
+                alt: "Pijama infantil azul con patrón de unicornios"
+            },
+            {
+                id: 6,
+                name: "Pijama Robots Divertidos",
+                price: 45000,
+                image: "uploaded:1761687739705.jpg-0c64252f-535c-4556-a5a8-87c03999fa4b",
+                alt: "Pijama infantil azul claro con diseño de robots"
+            },
+            {
+                id: 7,
+                name: "Pijama WALL-E y EVE",
+                price: 50000,
+                image: "uploaded:1761684107666.jpg-ec3bf432-9968-4baa-93e9-934333c7bba7",
+                alt: "Pijama infantil blanca con diseño de WALL-E y EVE"
+            },
+            {
+                id: 8,
+                name: "Pijama Viaje a la Luna",
+                price: 48000,
+                image: "uploaded:Generated Image October 27, 2025 - 11_07PM.png-8d2a2b30-e7d3-46af-922b-654b4fa52822",
+                alt: "Pijama infantil azul con diseño de un niño en la luna"
+            },
+            {
+                id: 9,
+                name: "Pijama Skate Cool",
+                price: 46000,
+                image: "uploaded:1761682627367.jpg-e1dcceca-f1ab-430b-aa7d-33d89b8f693b",
+                alt: "Pijama infantil verde agua con diseño de skaters"
+            },
+            {
+                id: 10,
+                name: "Pijama Patrulla Amiga",
+                price: 49000,
+                image: "uploaded:1761683099751.jpg-20285bd2-60a7-4353-ab03-96837360cf71",
+                alt: "Pijama infantil colorida con personajes animados"
+            }
+        ];
+
+        // Estado del carrito de compras
+        let cart = [];
+
+        // Referencias del DOM
+        const productList = document.getElementById('product-list');
+        const cartCount = document.getElementById('cart-count');
+        const cartModal = document.getElementById('cart-modal');
+        const cartButton = document.getElementById('cart-button');
+        const closeModalButton = document.getElementById('close-modal-button');
+        const whatsappOrderButton = document.getElementById('whatsapp-order-button');
+        const cartItemsList = document.getElementById('cart-items-list');
+        const cartTotalDisplay = document.getElementById('cart-total');
+        const emptyCartMessage = document.getElementById('empty-cart-message');
+
+        const bankAccountNumber = '03610568229';
+        const whatsappNumber = '573136081566'; // REEMPLAZAR con el número de WhatsApp real (Ejemplo: 57 300 1234567)
+
+        // Función para renderizar el catálogo de productos
+        function renderProducts() {
+            productList.innerHTML = products.map(product => `
+                <div class="product-card bg-white rounded-xl overflow-hidden shadow-lg flex flex-col">
+                    <div class="relative w-full h-auto aspect-square overflow-hidden">
+                        <img src="${product.image}" alt="${product.alt}" onerror="this.onerror=null;this.src='https://placehold.co/400x400/FEE2E2/DC2626?text=Imagen+No+Disponible'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-lg font-semibold text-neutral-dark mb-1">${product.name}</h3>
+                        <p class="text-secondary-pink font-bold text-xl mb-3">$${product.price.toLocaleString('es-CO')} COP</p>
+                        
+                        <div class="space-y-3 mt-auto">
+                            <!-- Selector de Talla -->
+                            <select id="size-${product.id}" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:border-primary-blue focus:ring-primary-blue">
+                                <option value="Talla 2">Talla 2</option>
+                                <option value="Talla 4">Talla 4</option>
+                                <option value="Talla 6">Talla 6</option>
+                                <option value="Talla 8">Talla 8</option>
+                                <option value="Talla 10">Talla 10</option>
+                            </select>
+
+                            <!-- Selector de Cantidad -->
+                            <div class="flex items-center space-x-2">
+                                <label for="quantity-${product.id}" class="text-sm font-medium text-gray-700">Cantidad:</label>
+                                <input type="number" id="quantity-${product.id}" value="1" min="1" class="w-16 p-2 border border-gray-300 rounded-lg text-sm text-center focus:border-primary-blue focus:ring-primary-blue">
+                            </div>
+
+                            <!-- Botón de Agregar al Carrito -->
+                            <button onclick="addToCart(${product.id})" class="w-full cta-button text-white font-semibold py-2 rounded-lg hover:opacity-90 transition duration-150 ease-in-out mt-3">
+                                Añadir al Carrito
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Función para agregar producto al carrito
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const sizeElement = document.getElementById(`size-${productId}`);
+            const quantityElement = document.getElementById(`quantity-${productId}`);
+
+            const size = sizeElement ? sizeElement.value : 'Talla Única';
+            const quantity = parseInt(quantityElement ? quantityElement.value : 1);
+
+            if (quantity < 1) return;
+
+            const existingItemIndex = cart.findIndex(item => item.id === productId && item.size === size);
+
+            if (existingItemIndex > -1) {
+                cart[existingItemIndex].quantity += quantity;
+            } else {
+                cart.push({
+                    ...product,
+                    size: size,
+                    quantity: quantity
+                });
+            }
+
+            updateCartUI();
+            showNotification(`${quantity} x ${product.name} (${size}) añadido al carrito.`);
+        }
+
+        // Función para actualizar la interfaz del carrito (contador, modal)
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            cartCount.textContent = totalItems;
+            cartTotalDisplay.textContent = `$${totalAmount.toLocaleString('es-CO')} COP`;
+
+            if (totalItems === 0) {
+                emptyCartMessage.classList.remove('hidden');
+                cartItemsList.innerHTML = '';
+                whatsappOrderButton.disabled = true;
+                whatsappOrderButton.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                emptyCartMessage.classList.add('hidden');
+                whatsappOrderButton.disabled = false;
+                whatsappOrderButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                renderCartItems();
+            }
+        }
+
+        // Función para renderizar los elementos dentro del modal del carrito
+        function renderCartItems() {
+            cartItemsList.innerHTML = cart.map((item, index) => `
+                <li class="flex justify-between items-center p-3 bg-gray-50 rounded-lg shadow-sm">
+                    <div class="flex-grow">
+                        <p class="text-sm font-medium text-gray-900">${item.name} (${item.size})</p>
+                        <p class="text-xs text-gray-500">${item.quantity} x $${item.price.toLocaleString('es-CO')} COP</p>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                         <button onclick="updateCartItemQuantity(${index}, -1)" class="text-gray-500 hover:text-gray-700 bg-white border rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">-</button>
+                         <span class="font-semibold text-sm">${item.quantity}</span>
+                         <button onclick="updateCartItemQuantity(${index}, 1)" class="text-secondary-pink hover:text-pink-600 bg-white border rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">+</button>
+                         <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 ml-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                         </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Función para actualizar cantidad de un item en el carrito
+        function updateCartItemQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1); // Eliminar si la cantidad llega a 0
+            }
+            updateCartUI();
+        }
+
+        // Función para eliminar un item del carrito
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // Función para construir el mensaje de WhatsApp
+        function generateWhatsappMessage() {
+            if (cart.length === 0) return;
+
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            let message = "¡Hola, Wadakids! 👋\n\nQuisiera hacer el siguiente pedido:\n\n";
+            
+            cart.forEach((item, index) => {
+                message += `${index + 1}. ${item.name} (${item.size}) - Cantidad: ${item.quantity} - Subtotal: $${(item.price * item.quantity).toLocaleString('es-CO')} COP\n`;
+            });
+
+            message += `\n*TOTAL A PAGAR: $${totalAmount.toLocaleString('es-CO')} COP*`;
+            message += "\n\nPor favor, confírmame la disponibilidad y el costo de envío a mi ciudad. \n\n*He realizado la transferencia a la cuenta bancaria Nro. " + bankAccountNumber + " y adjunto el comprobante.*";
+            message += "\n\nMis datos para el envío son:\nNombre completo: \nCédula: \nDirección: \nCiudad/Departamento: \nTeléfono: ";
+
+            // Codificar el mensaje para la URL de WhatsApp
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Abrir WhatsApp
+            window.open(whatsappUrl, '_blank');
+            
+            // Opcional: Limpiar el carrito después de generar el pedido
+            cart = [];
+            updateCartUI();
+            cartModal.classList.add('hidden');
+        }
+
+        // Función para mostrar notificaciones (reemplazo de alert)
+        function showNotification(message) {
+            // Implementación de una notificación simple en la parte inferior derecha
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-5 right-5 bg-primary-blue text-white px-4 py-3 rounded-xl shadow-xl transition-opacity duration-300';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Desaparecer después de 3 segundos
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+        });
+
+        cartButton.addEventListener('click', () => {
+            cartModal.classList.remove('hidden');
+        });
+
+        closeModalButton.addEventListener('click', () => {
+            cartModal.classList.add('hidden');
+        });
+
+        whatsappOrderButton.addEventListener('click', generateWhatsappMessage);
+
+        // Cerrar modal al hacer click fuera
+        cartModal.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                cartModal.classList.add('hidden');
+            }
+        });
+    </script>
+
+</body>
+</html>
+
